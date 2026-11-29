@@ -1,12 +1,12 @@
 {
   "name": "codex-context-plugin",
-  "version": "0.4.0",
-  "description": "Codex plugin that shows what fills a thread's context and what to fix: skills catalog, AGENTS.md, tools and the conversation.",
+  "version": "0.4.0-scoped.1",
+  "description": "Read-only context estimates for the current, verified Codex chat.",
   "license": "MIT",
   "author": "Dmitry Nehaychik (https://github.com/nnixaa)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nnixaa/codex-context-plugin.git"
+    "url": "https://github.com/alysaallena-sys/codex-context-plugin.git"
   },
   "private": true,
   "type": "module",
@@ -16,15 +16,13 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "smoke": "node scripts/smoke.mjs",
-    "gallery": "esbuild preview/gallery.ts --bundle --platform=node --format=esm --log-level=warning --outfile=preview/.gallery.mjs && node preview/.gallery.mjs"
+    "smoke": "node scripts/privacy-test.mjs",
+    "test": "node --test scripts/metrics.test.mjs scripts/panel.test.mjs && node scripts/privacy-test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.31.0",
-    "@openai/mcp-extensions": "0.1.0",
     "gpt-tokenizer": "^4.0.0",
-    "smol-toml": "^1.9.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

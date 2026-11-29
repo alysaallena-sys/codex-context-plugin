@@ -90,7 +90,17 @@ export type SkillChoices = {
   error: string | null;
 };
 
+// Directly recorded by Codex. Cache and reasoning are subsets, not additional tokens.
+export type TokenUsage = {
+  input: number | null;
+  cachedInput: number | null;
+  output: number | null;
+  reasoningOutput: number | null;
+  total: number | null;
+};
+
 export type ContextSnapshot = {
+  usage?: { last: TokenUsage; cumulative: TokenUsage | null } | null;
   view: View;
   thread: {
     id: string;
@@ -114,6 +124,7 @@ export type ContextSnapshot = {
 
   // Latest request.
   now: {
+    breakdownAvailable?: boolean; // false for a partial log without its original input baseline
     inputTokens: number; // measured by Codex
     blocks: Block[]; // live copies after the latest compaction
     toolsTokens: number; // carried over from start

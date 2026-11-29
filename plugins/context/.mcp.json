@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "context": {
+    "context-scoped": {
       "command": "node",
       "args": [
         "./dist/server.js"

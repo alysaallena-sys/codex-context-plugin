@@ -1,94 +1,40 @@
-# Codex Context
+# Codex Context (Current Chat)
 
-A Codex plugin that shows what fills a thread's context and what wastes it: the skills catalog, AGENTS.md files, tools and the conversation. Built on OpenAI [plugin extensions](https://developers.openai.com/plugins/build/extensions).
+A read-only fork of [Codex Context](https://github.com/nnixaa/codex-context-plugin) for the Codex desktop side panel. Open **+ → Context (Current Chat)** in a registered chat. You can also request a numerical report in chat using the Context plugin. A panel refresh runs locally. If you invoke the tool in chat, Codex receives its numerical report.
 
-<img src="docs/screenshot.png" width="420" alt="Context tab beside a thread">
+## What the numbers mean
 
-## What it shows
+Codex records input, cached input, output, reasoning output, cumulative usage and the model window when those fields are available. The panel also reports observed compactions and estimates the composition of the latest input. It measures instruction text with the bundled o200k tokenizer, and estimates tools and request framing together from the first request. The estimates use only the selected chat segment. Reports omit unsupported values and omit the category chart when the segment does not establish a baseline.
 
-- **What's in context.** The conversation, tools, the skills catalog, Codex's system prompt and AGENTS.md, as a chart of the latest request.
-- **Messages until compaction.** About how many more messages fit before Codex compacts the thread and keeps only a summary.
-- **Issues.** Each one is a row with its cost per request; ⓘ explains why and how it was measured. A colored count next to the title shows when there are any.
-  - The skills catalog fills its budget, so Codex shortens every description.
-  - The catalog or AGENTS.md was sent again mid-thread, so old copies still take space.
-  - Duplicate skills: the same skill installed on its own and inside a plugin.
-  - AGENTS.md cut off by the 32 KB limit, too long, or edited after the thread started.
-  - The context is close to full.
-- **Every skill.** Its source (your folder, a plugin, built in), tokens and when you last used it, unused first, with a switch to turn it off.
+## Access boundary
 
-Open it from a thread's side panel: `+` → **Context**, or ask in the chat: `@Context what is using my context?`
+The plugin accepts the current thread ID supplied by the Codex host. Tool arguments cannot select another thread. Before opening a conversation file it checks a local controller policy, the exact thread and project registration, the live thread’s workspace, memory mode and lineage, and the expected location of the active segment. It refuses protected, unregistered, archived, forked or ambiguous inputs. A disabled or missing policy yields **Context inspection skipped**. Changes to registration apply to the next request and are checked again before releasing the current result.
 
-## Install
+Each request reads its own file descriptor. A header check validates the thread ID, workspace and provenance before reading conversation records. The parser does not follow ancestry, enumerate sessions, read project instructions from disk, change skills, or retain chat data between requests. The panel and inline report receive numbers and fixed category labels. There is no background index or analytics endpoint. This policy assumes the operating system, the Codex host and the local policy owner are trusted.
 
-Requirements: the ChatGPT desktop app with Codex, and Node.js 22.5+ on your `PATH`. Tested on macOS.
+## Installation and policy
+
+This fork requires Node.js with built-in SQLite and a local controller registry; the tested configuration uses macOS and Node 26. Register your own marketplace copy using the Codex plugin manager. For a reviewed local checkout:
 
 ```sh
-codex plugin marketplace add nnixaa/codex-context-plugin
-codex plugin add context@codex-context
+codex plugin marketplace add /absolute/path/to/codex-context-plugin
+codex plugin add context@codex-context-scoped
 ```
 
-Quit and reopen the app, then open any thread and add **Context** from the side panel's `+` menu.
+Store a file named `context-scope.json` in your Codex home. Its sole setting is `controllerConfig`, the absolute path to the existing local controller configuration. Keep the locator and policy files owned by the local user and deny writes to group and other users. Keep private paths, registries and protection lists outside this repository.
 
-Update:
+The controller config must enable verified scope and supply `registry_path` and a protection policy covering thread IDs, project IDs, workspace roots and title patterns. A chat must have a unique, local, verified nonprotected thread record, an allowed task-state policy, and a matching verified project record. The plugin never grants itself access or updates that registry. New or unregistered chats show the skip message. The directory name of an open project alone cannot grant access.
+
+## Verification
 
 ```sh
-codex plugin marketplace upgrade codex-context
-codex plugin add context@codex-context
+npm ci --ignore-scripts
+npm run typecheck
+npm run build
+npm test
+npm audit
 ```
 
-Codex keeps plugin servers and pages running across reinstalls, so quit and reopen the app after updating.
+The privacy tests use temporary synthetic chats and can also verify a particular installed artifact with `node scripts/privacy-test.mjs --plugin /absolute/path/to/installed/context`. They cover the allowed chat, protected and unknown scopes, stale results, revoked access, path isolation and malformed provenance.
 
-Remove:
-
-```sh
-codex plugin remove context@codex-context
-codex plugin marketplace remove codex-context
-```
-
-## How it measures
-
-Totals come from Codex itself: the `token_count` it records for every request. The plugin splits them using the thread's own history in `~/.codex/sessions`, counting text with the o200k tokenizer, and applies Codex's rules for the skills budget (2% of the context window), AGENTS.md (32 KB shared by project files) and compaction (90% of the window unless the model or your config sets it).
-
-Issues marked "Measured" come from that data. The rest use a threshold the plugin chose, and ⓘ says so. The messages-left estimate assumes each message adds 1.5× your recent average; checked against past threads, it's right on average but one heavy message can shift it by a few.
-
-## Turning skills off
-
-**Turn off** calls your local `codex app-server` (`skills/config/write`), which records the change in `~/.codex/config.toml`. It applies to new threads. Codex sends the whole catalog again whenever it changes, so continuing an older thread after turning skills off, or after any plugin update, adds one more copy of the catalog to that thread.
-
-While the catalog is over its budget, Codex shortens descriptions to fit, so turning a few skills off makes the rest more complete before it makes the catalog smaller.
-
-## Privacy
-
-Everything runs on your machine. The plugin reads:
-
-- thread history from `~/.codex/sessions` and `~/.codex/archived_sessions`;
-- thread metadata from `~/.codex/state_5.sqlite`, read-only;
-- `~/.codex/config.toml`, `~/.codex/models_cache.json`, your AGENTS.md files, and installed plugin manifests for their icons;
-- the skill list through `codex app-server` (`skills/list`). It never touches Codex credentials.
-
-It writes only skill on/off switches, through `codex app-server`, and a small cache of skill usage in your OS cache directory (`~/Library/Caches/codex-context-plugin` on macOS). No network requests, no telemetry.
-
-## Development
-
-```sh
-npm install
-npm run build        # bundles the plugin into plugins/context
-npm run smoke        # starts the built server and calls its tools; pass a thread id to pick one
-codex plugin marketplace add .
-codex plugin add context@codex-context
-```
-
-`src/server` is the MCP server; `src/app` is the page Codex renders. To work on the page in a browser, serve the repository root and open:
-
-- `/preview/` for the demo threads in `preview/fixture.json`;
-- `/preview/gallery.html` for every issue and state, after `npm run gallery` builds them with the server's own rules.
-
-## Limitations
-
-- Codex only. Linux and Windows paths are handled but untested.
-- When the start of a thread's history is missing from `~/.codex/sessions`, only the latest totals are shown.
-- Tools are one number: Codex doesn't record which tool definitions went into a request, so the plugin measures them as what's left.
-
-## License
-
-[MIT](LICENSE)
+The upstream MIT license and original attribution are retained.

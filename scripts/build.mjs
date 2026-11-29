@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 const author = { name: "Dmitry Nehaychik", url: "https://github.com/nnixaa" };
-const homepage = "https://github.com/nnixaa/codex-context-plugin";
+const homepage = "https://github.com/alysaallena-sys/codex-context-plugin";
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 
 const args = process.argv.slice(2);
@@ -49,26 +49,26 @@ await cp("assets", join(out, "assets"), { recursive: true });
 const manifest = {
   name: "context",
   version: pkg.version,
-  description: "See what fills a Codex thread's context: the skills catalog, AGENTS.md files, tools and the conversation.",
+  description: "Read-only context statistics for the current verified Codex chat.",
   author,
   homepage,
   license: "MIT",
   mcpServers: "./.mcp.json",
   interface: {
-    displayName: "Context",
-    shortDescription: "What fills your thread's context, and what to fix",
+    displayName: "Context (Current Chat)",
+    shortDescription: "See what fills this chat’s context",
     longDescription:
-      "Breaks down a thread's context: the conversation, tools, the skills catalog, AGENTS.md files and Codex's own instructions. Flags what wastes it, such as a full or resent skills catalog, duplicate skills and AGENTS.md cut off by the size limit, estimates how many messages are left before Codex compacts the thread, and lists every skill with its cost and last use so you can turn unused ones off.",
-    developerName: author.name,
+      "Shows measured input and estimated categories from the current, authorized chat. Protected and unverified chats are skipped before their history is opened.",
+    developerName: "alysaallena-sys (fork of nnixaa)",
     websiteUrl: homepage,
     category: "Developer Tools",
-    capabilities: ["Interactive", "Read", "Write"],
+    capabilities: ["Interactive", "Read"],
     composerIcon: "./assets/icon.svg",
     logo: "./assets/icon.svg",
     defaultPrompt: ["@Context what is using my context?"],
   },
 };
-const mcp = { mcpServers: { context: { command: "node", args: ["./dist/server.js"], cwd: "." } } };
+const mcp = { mcpServers: { "context-scoped": { command: "node", args: ["./dist/server.js"], cwd: "." } } };
 await writeFile(join(out, ".codex-plugin/plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
 await writeFile(join(out, ".mcp.json"), JSON.stringify(mcp, null, 2) + "\n");
 console.log(`Built ${out} (context v${pkg.version})`);

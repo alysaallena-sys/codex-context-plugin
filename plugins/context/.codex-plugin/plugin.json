@@ -1,25 +1,24 @@
 {
   "name": "context",
-  "version": "0.4.0",
-  "description": "See what fills a Codex thread's context: the skills catalog, AGENTS.md files, tools and the conversation.",
+  "version": "0.4.0-scoped.1",
+  "description": "Read-only context statistics for the current verified Codex chat.",
   "author": {
     "name": "Dmitry Nehaychik",
     "url": "https://github.com/nnixaa"
   },
-  "homepage": "https://github.com/nnixaa/codex-context-plugin",
+  "homepage": "https://github.com/alysaallena-sys/codex-context-plugin",
   "license": "MIT",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Context",
-    "shortDescription": "What fills your thread's context, and what to fix",
-    "longDescription": "Breaks down a thread's context: the conversation, tools, the skills catalog, AGENTS.md files and Codex's own instructions. Flags what wastes it, such as a full or resent skills catalog, duplicate skills and AGENTS.md cut off by the size limit, estimates how many messages are left before Codex compacts the thread, and lists every skill with its cost and last use so you can turn unused ones off.",
-    "developerName": "Dmitry Nehaychik",
-    "websiteUrl": "https://github.com/nnixaa/codex-context-plugin",
+    "displayName": "Context (Current Chat)",
+    "shortDescription": "See what fills this chat’s context",
+    "longDescription": "Shows measured input and estimated categories from the current, authorized chat. Protected and unverified chats are skipped before their history is opened.",
+    "developerName": "alysaallena-sys (fork of nnixaa)",
+    "websiteUrl": "https://github.com/alysaallena-sys/codex-context-plugin",
     "category": "Developer Tools",
     "capabilities": [
       "Interactive",
-      "Read",
-      "Write"
+      "Read"
     ],
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/icon.svg",
